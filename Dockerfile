@@ -1,4 +1,4 @@
-FROM docker.io/opensuse/leap:15.5
+FROM docker.io/opensuse/leap:16.1
 
 MAINTAINER nicholas.yang@suse.com
 
