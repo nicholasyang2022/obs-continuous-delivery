@@ -122,6 +122,8 @@ apiurl = https://api.opensuse.org
 # user =
 # Plain text password
 # pass =
+# SSH key file
+# sshkey =
 # Force using of keyring for this API
 # keyring = 1
 trusted_prj=openSUSE:Factory

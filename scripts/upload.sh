@@ -14,7 +14,7 @@ SPEC_FILE=${SPEC_FILE:='not found'}
 
 # Mandatory parameters set using env varialbes
 # OBS_USER, OBS user
-# OBS_PASS, OBS user password
+# OBS_SSH_KEY, unencrypted raw private SSH key for OBS
 # OBS_PROJECT, OBS project where the package is stored
 # PACKAGE_NAME, PACKAGE to submit in OBS project
 
@@ -77,15 +77,14 @@ function copy_servicedata_from_git {
   fi
 }
 
-check_user
-if [ $? -ne 0 ]; then
-  rm $OSCRC_FILE
+trap cleanup_creds EXIT
+
+if ! check_user; then
   exit 1
 fi
 
 check_params
 if [ $? -ne 0 ]; then
-  rm $OSCRC_FILE
   exit 1
 fi
 
@@ -129,5 +128,4 @@ cd $DEST_FOLDER
 osc ar
 osc commit -m "New development version of $PACKAGE released"
 
-rm $OSCRC_FILE
 echo "Package correctly updated!"

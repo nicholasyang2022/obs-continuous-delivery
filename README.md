@@ -4,7 +4,7 @@ This project is used to store a docker container to upload new package updates
 to [Open Build Service](https://openbuildservice.org/).
 
 It uses a predefined oscrc file which has to be hacked by environment variables
-to update the user and password to give upload right to osc (OBS command line
+to update the user and SSH key to give upload right to osc (OBS command line
 tool).
 
 ## Disclaimer
@@ -36,7 +36,7 @@ things:
 
 ```bash
 export OBS_USER=my-user # my obs user name
-export OBS_PASS=my-pass # my obs user password
+export OBS_SSH_KEY="$(cat ~/.ssh/id_ed25519)" # unencrypted raw private key whose public key is registered in OBS
 export OBS_PROJECT=my-project # obs project
 export PACKAGE_NAME=my-package # package name in obs project
 ```
@@ -50,11 +50,13 @@ export TAR_NAME=my-tar # Custom tar name. Otherwise package name will be used
 export CHANGESAUTHOR=myemail@company.com # email of the changes author.
 ```
 
+`OBS_SSH_KEY` must be an unencrypted raw private SSH key whose corresponding public key is already added to your OBS account.
+
 3. Run the docker container
 
 ```bash
-docker run -t -v "$(pwd):/package" -e OBS_USER=$OBS_USER -e OBS_PASS=$OBS_PASS -e OBS_PROJECT=$OBS_PROJECT -e PACKAGE_NAME=$PACKAGE_NAME shap/continuous_deliver /bin/bash -c "cd /package;/scripts/upload.sh"
-docker run -t -v "$(pwd):/package" -e OBS_USER=$OBS_USER -e OBS_PASS=$OBS_PASS -e OBS_PROJECT=$OBS_PROJECT -e PACKAGE_NAME=$PACKAGE_NAME shap/continuous_deliver /bin/bash -c "cd /package;/scripts/submit.sh"
+docker run -t -v "$(pwd):/package" -e OBS_USER=$OBS_USER -e OBS_SSH_KEY="$OBS_SSH_KEY" -e OBS_PROJECT=$OBS_PROJECT -e PACKAGE_NAME=$PACKAGE_NAME shap/continuous_deliver /bin/bash -c "cd /package;/scripts/upload.sh"
+docker run -t -v "$(pwd):/package" -e OBS_USER=$OBS_USER -e OBS_SSH_KEY="$OBS_SSH_KEY" -e OBS_PROJECT=$OBS_PROJECT -e PACKAGE_NAME=$PACKAGE_NAME shap/continuous_deliver /bin/bash -c "cd /package;/scripts/submit.sh"
 ```
 
 *FOLDER* variable must match with the path used in the volume creation and last
@@ -66,7 +68,7 @@ command execution
 In [.travis.yml](.travis.yml.example) you can find an example travis file that
 might be used to in your project.
 
-For that, you must set your OBS user and password in the travis project settings.
+For that, you must set your OBS user and SSH key in the travis project settings.
 
 ![travis settings](img/travis_settings.png)
 
